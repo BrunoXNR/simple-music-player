@@ -19,9 +19,8 @@ keystore.properties
 # Personal Play Console draft (listing texts and form answers)
 docs/play-store.md
 
-# Play Store art and its sources: kept locally, only the README banner is published
+# Play Store art and its sources (incl. the README banner source): kept locally
 docs/loja/*
-!docs/loja/banner.png
 
 # OS
 .DS_Store

@@ -1,4 +1,4 @@
-<img src="docs/loja/banner.png" alt="Banner do Simple Music Player">
+<img src="docs/readme-banner.png" alt="Banner do Simple Music Player, desenvolvido por Synnode">
 
 # Simple Music Player
 

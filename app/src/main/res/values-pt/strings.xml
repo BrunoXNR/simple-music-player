@@ -85,6 +85,7 @@
     <string name="repeat_one">Repetir uma</string>
     <string name="message_added_to_queue">“%1$s” adicionada à fila</string>
     <string name="message_play_next">“%1$s” tocará a seguir</string>
+    <string name="message_song_unplayable">Não foi possível tocar “%1$s”</string>
     <string name="clear_queue_title">Limpar fila?</string>
     <string name="clear_queue_message">Todas as músicas da fila serão removidas, exceto a que está tocando.</string>
 

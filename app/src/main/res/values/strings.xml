@@ -85,6 +85,7 @@
     <string name="repeat_one">Repeat one</string>
     <string name="message_added_to_queue">“%1$s” added to queue</string>
     <string name="message_play_next">“%1$s” will play next</string>
+    <string name="message_song_unplayable">Couldn\'t play “%1$s”</string>
     <string name="clear_queue_title">Clear queue?</string>
     <string name="clear_queue_message">All songs in the queue will be removed, except the one playing now.</string>
 

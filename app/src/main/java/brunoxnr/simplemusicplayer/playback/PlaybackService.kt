@@ -4,10 +4,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -79,6 +82,7 @@ class PlaybackService : MediaSessionService() {
                 }
             }
         })
+        player.addListener(UnplayableSongSkipper(player))
 
         val openAppIntent = PendingIntent.getActivity(
             this,
@@ -190,6 +194,39 @@ class PlaybackService : MediaSessionService() {
         pauseAllPlayersAndStopSelf()
     }
 
+    /**
+     * Without this, one corrupt, unsupported or missing file would silently stop the whole queue:
+     * tells the user which song failed and moves on to the next one.
+     */
+    private inner class UnplayableSongSkipper(private val player: ExoPlayer) : Player.Listener {
+        private var failuresInARow = 0
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) failuresInARow = 0
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            Log.w(TAG, "Playback failed: ${error.errorCodeName}", error)
+            // While paused (e.g. the queue was just restored) wait until the user presses play
+            if (!player.playWhenReady) return
+            val title = player.currentMediaItem?.mediaMetadata?.title ?: return
+            Toast.makeText(
+                this@PlaybackService,
+                getString(R.string.message_song_unplayable, title),
+                Toast.LENGTH_LONG,
+            ).show()
+
+            // Other errors (e.g. the audio output) aren't the file's fault, so skipping wouldn't help
+            val fileProblem = error.errorCode in FILE_ERROR_CODES
+            failuresInARow++
+            // Give up after a few, e.g. when the SD card with all the songs was removed
+            if (fileProblem && failuresInARow < MAX_FAILURES_IN_A_ROW && player.hasNextMediaItem()) {
+                player.seekToNextMediaItem()
+                player.prepare()
+            }
+        }
+    }
+
     private inner class SessionCallback : MediaSession.Callback {
         override fun onConnect(
             session: MediaSession,
@@ -244,6 +281,10 @@ class PlaybackService : MediaSessionService() {
     }
 
     private companion object {
+        const val TAG = "PlaybackService"
+        const val MAX_FAILURES_IN_A_ROW = 5
+        /** Media3 groups its codes: 2xxx reading, 3xxx parsing and 4xxx decoding the file */
+        val FILE_ERROR_CODES = 2000..4999
         const val ACTION_CLOSE = "brunoxnr.simplemusicplayer.CLOSE"
         val closeCommand = SessionCommand(ACTION_CLOSE, Bundle.EMPTY)
     }

@@ -85,6 +85,7 @@
     <string name="repeat_one">Repetir una</string>
     <string name="message_added_to_queue">“%1$s” añadida a la cola</string>
     <string name="message_play_next">“%1$s” sonará a continuación</string>
+    <string name="message_song_unplayable">No se pudo reproducir “%1$s”</string>
     <string name="clear_queue_title">¿Borrar la cola?</string>
     <string name="clear_queue_message">Se quitarán todas las canciones de la cola, excepto la que está sonando.</string>
 

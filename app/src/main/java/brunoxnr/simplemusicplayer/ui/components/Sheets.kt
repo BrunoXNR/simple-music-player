@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import brunoxnr.simplemusicplayer.R
+import brunoxnr.simplemusicplayer.data.ImportResult
 import brunoxnr.simplemusicplayer.data.Playlist
 import brunoxnr.simplemusicplayer.data.Song
 
@@ -300,5 +301,34 @@ fun ConfirmDialog(
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/** Shown after an import that left songs out, listing them by playlist */
+@Composable
+fun ImportResultDialog(result: ImportResult, onDismiss: () -> Unit) {
+    val missingCount = result.missing.sumOf { it.fileNames.size }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(pluralStringResource(R.plurals.message_playlists_imported, result.playlistCount, result.playlistCount))
+        },
+        text = {
+            LazyColumn {
+                item { Text(pluralStringResource(R.plurals.import_missing_songs, missingCount, missingCount)) }
+                result.missing.forEach { playlist ->
+                    item {
+                        Text(
+                            playlist.playlistName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                        )
+                    }
+                    items(playlist.fileNames) { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }

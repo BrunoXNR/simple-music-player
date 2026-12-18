@@ -35,7 +35,7 @@ O build de release lê a chave de upload de um `keystore.properties` na raiz do 
 e o `.jks` ficam fora do git. Sem eles, o AAB sai sem assinatura.
 
 ```properties
-storeFile=../keys/upload-keystore.jks
+storeFile=keys/upload-keystore.jks
 storePassword=...
 keyAlias=upload
 keyPassword=...

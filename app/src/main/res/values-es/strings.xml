@@ -129,6 +129,25 @@
     <string name="share_footer">Compartido desde Simple Music Player</string>
     <string name="delete_playlist_title">¿Eliminar la playlist?</string>
     <string name="delete_playlist_message">Se eliminará la playlist “%1$s”. Tus canciones siguen en el dispositivo.</string>
+    <string name="action_export_playlists">Exportar playlists</string>
+    <string name="action_import_playlists">Importar playlists</string>
+    <plurals name="message_playlists_exported">
+        <item quantity="one">%d playlist exportada</item>
+        <item quantity="many">%d playlists exportadas</item>
+        <item quantity="other">%d playlists exportadas</item>
+    </plurals>
+    <plurals name="message_playlists_imported">
+        <item quantity="one">%d playlist importada</item>
+        <item quantity="many">%d playlists importadas</item>
+        <item quantity="other">%d playlists importadas</item>
+    </plurals>
+    <plurals name="import_missing_songs">
+        <item quantity="one">%d canción no se encontró en este dispositivo y quedó fuera:</item>
+        <item quantity="many">%d canciones no se encontraron en este dispositivo y quedaron fuera:</item>
+        <item quantity="other">%d canciones no se encontraron en este dispositivo y quedaron fuera:</item>
+    </plurals>
+    <string name="message_export_failed">No se pudo guardar el archivo</string>
+    <string name="message_import_failed">No se pudo leer el archivo. Elige un archivo de playlists exportado por esta app.</string>
 
     <!-- Empty states -->
     <string name="empty_library_title">No se encontraron canciones</string>

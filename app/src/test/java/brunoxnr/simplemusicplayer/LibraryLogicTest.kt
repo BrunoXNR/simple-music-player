@@ -27,6 +27,7 @@ class LibraryLogicTest {
             fileName = "$title.mp3",
             dateAddedSec = added,
             track = 0,
+            sizeBytes = 0,
         )
 
     @Test

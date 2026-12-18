@@ -127,6 +127,22 @@
     <string name="share_footer">Shared from Simple Music Player</string>
     <string name="delete_playlist_title">Delete playlist?</string>
     <string name="delete_playlist_message">The playlist “%1$s” will be deleted. Your songs stay on the device.</string>
+    <string name="action_export_playlists">Export playlists</string>
+    <string name="action_import_playlists">Import playlists</string>
+    <plurals name="message_playlists_exported">
+        <item quantity="one">%d playlist exported</item>
+        <item quantity="other">%d playlists exported</item>
+    </plurals>
+    <plurals name="message_playlists_imported">
+        <item quantity="one">%d playlist imported</item>
+        <item quantity="other">%d playlists imported</item>
+    </plurals>
+    <plurals name="import_missing_songs">
+        <item quantity="one">%d song wasn\'t found on this device and was left out:</item>
+        <item quantity="other">%d songs weren\'t found on this device and were left out:</item>
+    </plurals>
+    <string name="message_export_failed">Couldn\'t save the file</string>
+    <string name="message_import_failed">Couldn\'t read the file. Choose a playlists file exported by this app.</string>
 
     <!-- Empty states -->
     <string name="empty_library_title">No songs found</string>

@@ -2,11 +2,13 @@ package brunoxnr.simplemusicplayer.ui
 
 import android.app.Application
 import android.database.ContentObserver
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import brunoxnr.simplemusicplayer.MusicApplication
+import brunoxnr.simplemusicplayer.data.ImportResult
 import brunoxnr.simplemusicplayer.data.MediaStoreScanner
 import brunoxnr.simplemusicplayer.data.Playlist
 import brunoxnr.simplemusicplayer.data.Song
@@ -131,6 +133,35 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun reorderPlaylist(playlistId: Long, songIds: List<Long>) {
         viewModelScope.launch { repository.reorder(playlistId, songIds) }
+    }
+
+    // Export / import (the user picks the file in the system file picker)
+
+    fun exportPlaylists(uri: Uri, onResult: (playlistCount: Int?) -> Unit) {
+        viewModelScope.launch {
+            // The app may have been recreated while the file picker was open
+            if (!_libraryLoaded.value) loadLibrary()
+            onResult(app.playlistTransfer.export(uri, _songs.value))
+        }
+    }
+
+    /** Result of the last import, while it has missing songs to show */
+    private val _importResult = MutableStateFlow<ImportResult?>(null)
+    val importResult: StateFlow<ImportResult?> = _importResult.asStateFlow()
+
+    /** [onResult] gets null when the file isn't a valid playlists file */
+    fun importPlaylists(uri: Uri, onResult: (ImportResult?) -> Unit) {
+        viewModelScope.launch {
+            // Songs may have just been copied to the device
+            loadLibrary()
+            val result = app.playlistTransfer.import(uri, _songs.value)
+            if (result != null && result.missing.isNotEmpty()) _importResult.value = result
+            onResult(result)
+        }
+    }
+
+    fun dismissImportResult() {
+        _importResult.value = null
     }
 
     // Files (Android 11+; the system asks for consent before these run)

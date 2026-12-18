@@ -45,6 +45,7 @@ class MediaStoreScanner(
             MediaStore.Audio.Media.DISPLAY_NAME,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.TRACK,
+            MediaStore.Audio.Media.SIZE,
             folderColumn,
         )
 
@@ -70,6 +71,7 @@ class MediaStoreScanner(
             val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
             val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
             val trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
+            val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val folderCol = cursor.getColumnIndexOrThrow(folderColumn)
 
             while (cursor.moveToNext()) {
@@ -96,6 +98,7 @@ class MediaStoreScanner(
                     fileName = fileName,
                     dateAddedSec = cursor.getLong(dateCol),
                     track = cursor.getInt(trackCol),
+                    sizeBytes = cursor.getLong(sizeCol),
                 )
             }
         }

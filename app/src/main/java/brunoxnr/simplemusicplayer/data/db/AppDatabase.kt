@@ -100,6 +100,13 @@ abstract class LibraryDao {
         return playlistId
     }
 
+    /** Adds several (name, song ids) playlists at once, above the existing ones and in the given order */
+    @Transaction
+    open suspend fun createPlaylists(playlists: List<Pair<String, List<Long>>>) {
+        // Each new playlist goes to the top, so the first one must be created last
+        playlists.asReversed().forEach { (name, songIds) -> createPlaylist(name, songIds) }
+    }
+
     @Transaction
     open suspend fun deletePlaylist(playlistId: Long) {
         deletePlaylistSongs(playlistId)

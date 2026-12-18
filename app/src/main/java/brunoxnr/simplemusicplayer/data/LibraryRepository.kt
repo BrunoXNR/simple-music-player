@@ -30,6 +30,9 @@ class LibraryRepository(private val dao: LibraryDao) {
     suspend fun createPlaylist(name: String, songIds: List<Long> = emptyList()): Long =
         dao.createPlaylist(name, songIds)
 
+    /** Adds several (name, song ids) playlists above the existing ones, keeping their order */
+    suspend fun addPlaylists(playlists: List<Pair<String, List<Long>>>) = dao.createPlaylists(playlists)
+
     suspend fun renamePlaylist(playlistId: Long, name: String) = dao.renamePlaylist(playlistId, name)
 
     suspend fun deletePlaylist(playlistId: Long) = dao.deletePlaylist(playlistId)

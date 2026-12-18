@@ -21,8 +21,8 @@ android {
         applicationId = "brunoxnr.simplemusicplayer"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -95,4 +95,6 @@ dependencies {
     implementation(libs.reorderable)
 
     testImplementation(libs.junit)
+    // org.json is part of Android, but unit tests only get a stub of it
+    testImplementation(libs.json)
 }

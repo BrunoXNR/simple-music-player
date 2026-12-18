@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import brunoxnr.simplemusicplayer.R
 import brunoxnr.simplemusicplayer.data.GroupType
+import brunoxnr.simplemusicplayer.data.PlaylistFile
 import brunoxnr.simplemusicplayer.data.Song
 import brunoxnr.simplemusicplayer.data.SongFiles
 import brunoxnr.simplemusicplayer.data.SongSort
@@ -65,9 +66,11 @@ import brunoxnr.simplemusicplayer.data.fileExtension
 import brunoxnr.simplemusicplayer.data.groupedBy
 import brunoxnr.simplemusicplayer.data.sortedBy
 import brunoxnr.simplemusicplayer.ui.components.ConfirmDialog
+import brunoxnr.simplemusicplayer.ui.components.ImportResultDialog
 import brunoxnr.simplemusicplayer.ui.components.NameDialog
 import brunoxnr.simplemusicplayer.ui.components.PlaylistPickerSheet
 import brunoxnr.simplemusicplayer.ui.components.SongActionsSheet
+import brunoxnr.simplemusicplayer.ui.components.sharePlaylistsFile
 import brunoxnr.simplemusicplayer.ui.components.shareSongList
 import brunoxnr.simplemusicplayer.ui.screens.AboutScreen
 import brunoxnr.simplemusicplayer.ui.screens.AddSongsScreen
@@ -79,6 +82,7 @@ import brunoxnr.simplemusicplayer.ui.screens.SettingsScreen
 import brunoxnr.simplemusicplayer.ui.screens.SongCollectionScreen
 import brunoxnr.simplemusicplayer.ui.screens.SongsScreen
 import java.text.Collator
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 // Simple string routes, kept in a saveable back stack
@@ -118,6 +122,7 @@ fun MainScreen(vm: MusicViewModel) {
     val songsById by vm.songsById.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val playlists by vm.playlists.collectAsStateWithLifecycle()
+    val importResult by vm.importResult.collectAsStateWithLifecycle()
     val playerState by vm.player.state.collectAsStateWithLifecycle()
     val player = vm.player
 
@@ -142,10 +147,15 @@ fun MainScreen(vm: MusicViewModel) {
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val context = LocalContext.current
-    fun notify(message: String, actionLabel: String? = null, onAction: () -> Unit = {}) {
+    fun notify(
+        message: String,
+        actionLabel: String? = null,
+        duration: SnackbarDuration = SnackbarDuration.Short,
+        onAction: () -> Unit = {},
+    ) {
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
-            val result = snackbarHostState.showSnackbar(message, actionLabel, duration = SnackbarDuration.Short)
+            val result = snackbarHostState.showSnackbar(message, actionLabel, duration = duration)
             if (result == SnackbarResult.ActionPerformed) onAction()
         }
     }
@@ -172,6 +182,40 @@ fun MainScreen(vm: MusicViewModel) {
         }
     }
 
+    val exportFile = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(PlaylistFile.MIME_TYPE)
+    ) { uri ->
+        if (uri != null) {
+            vm.exportPlaylists(uri) { count ->
+                if (count == null) {
+                    notify(resources.getString(R.string.message_export_failed))
+                } else {
+                    notify(
+                        resources.getQuantityString(R.plurals.message_playlists_exported, count, count),
+                        actionLabel = resources.getString(R.string.action_share),
+                        duration = SnackbarDuration.Long,
+                        onAction = { context.sharePlaylistsFile(uri) },
+                    )
+                }
+            }
+        }
+    }
+    val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            vm.importPlaylists(uri) { result ->
+                when {
+                    result == null -> notify(resources.getString(R.string.message_import_failed))
+                    // With missing songs, ImportResultDialog tells the outcome
+                    result.missing.isEmpty() -> notify(
+                        resources.getQuantityString(
+                            R.plurals.message_playlists_imported, result.playlistCount, result.playlistCount,
+                        )
+                    )
+                }
+            }
+        }
+    }
+
     val currentSong = playerState.currentSongId?.let { songsById[it] }
     val play: (List<Song>, Int) -> Unit = { list, index -> player.playSongs(list, index) }
     val openActions: (Song, Long?) -> Unit = { song, playlistId -> actionTarget = ActionTarget(song, playlistId) }
@@ -193,6 +237,32 @@ fun MainScreen(vm: MusicViewModel) {
                         actions = {
                             IconButton(onClick = { backStack.add(ROUTE_SETTINGS) }) {
                                 Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title))
+                            }
+                            if (tab == 1) {
+                                var menuOpen by remember { mutableStateOf(false) }
+                                Box {
+                                    IconButton(onClick = { menuOpen = true }) {
+                                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.action_more_options))
+                                    }
+                                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.action_export_playlists)) },
+                                            enabled = playlists.isNotEmpty(),
+                                            onClick = {
+                                                menuOpen = false
+                                                exportFile.launch("playlists-${LocalDate.now()}.json")
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.action_import_playlists)) },
+                                            onClick = {
+                                                menuOpen = false
+                                                // Any type: files received from other apps often lose the JSON one
+                                                importFile.launch(arrayOf("*/*"))
+                                            },
+                                        )
+                                    }
+                                }
                             }
                         },
                     )
@@ -581,6 +651,8 @@ fun MainScreen(vm: MusicViewModel) {
             onCreatePlaylist = { name -> vm.createPlaylist(name, listOf(song.id)) },
         )
     }
+
+    importResult?.let { ImportResultDialog(it, onDismiss = vm::dismissImportResult) }
 
     if (showCreatePlaylist) {
         NameDialog(

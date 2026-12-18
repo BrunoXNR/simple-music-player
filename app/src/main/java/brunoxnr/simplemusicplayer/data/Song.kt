@@ -17,6 +17,7 @@ data class Song(
     val dateAddedSec: Long,
     /** Disc * 1000 + track number from the tags (0 when unknown) */
     val track: Int,
+    val sizeBytes: Long,
 ) {
     val uri: Uri get() = MediaStoreScanner.songUri(id)
 }

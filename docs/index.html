@@ -86,17 +86,28 @@
     .stage .phone { position: absolute; top: 50%; left: 2%; width: 270px; transform: translateY(-50%); }
     /* The record spins down and stops, as if the needle had just been lifted */
     .spin { transform-origin: 0 0; animation: spin-down 5s cubic-bezier(0.12, 0.75, 0.2, 1) both; }
+    /* Invisible button over the amber label (11 of the record's 29 units) */
+    .label {
+      position: absolute; inset: 31%; padding: 0; border: 0; border-radius: 50%; background: none;
+      cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .label:focus-visible { border-radius: 50%; outline-color: #fff; }
+    .spin > circle { transition: fill 0.2s; }
+    .record:has(.label:hover) .spin > circle { fill: #ffd48f; }
     @keyframes spin-down { from { transform: rotate(-900deg); } to { transform: rotate(0deg); } }
 
     /* Track list */
     .sleeve { background: var(--paper); padding-block: clamp(72px, 9vw, 128px); }
     .sleeve .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 7vw, 110px); align-items: center; }
     .sleeve h2 + p { margin-top: 18px; max-width: 34em; color: var(--ink-soft); font-size: 1.15rem; }
-    .side { margin-top: 44px; }
-    .side h3 { font-size: 1.35rem; font-weight: 700; color: var(--teal); padding-bottom: 10px; border-bottom: 2px solid var(--vinyl); }
-    .side dl > div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 4px 20px; padding-block: 13px; border-bottom: 1px solid #c2d6d4; }
-    .side dt { font-weight: 700; }
-    .side dd { color: var(--ink-soft); }
+    .features { list-style: none; margin-top: 40px; display: grid; gap: 22px; }
+    .features li { position: relative; padding-left: 42px; color: var(--ink-soft); max-width: 36em; }
+    .features strong { display: block; color: var(--vinyl); font-size: 1.2rem; line-height: 1.35; }
+    /* Each item is marked with a small record */
+    .features li::before {
+      content: ""; position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle, var(--teal) 0 2px, var(--amber) 2.5px 5.5px, var(--vinyl) 6px);
+    }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
     .pair .phone { border-width: 5px; border-radius: 18px; }
     .pair .phone + .phone { margin-top: 72px; }
@@ -104,7 +115,7 @@
     /* Install */
     .install { background: var(--vinyl); color: #fff; padding-block: clamp(72px, 9vw, 128px) 72px; }
     .install .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 7vw, 110px); }
-    .install h2 + p { margin: 18px 0 32px; color: var(--mist); max-width: 28em; }
+    .install h2 { margin-bottom: 28px; }
     .steps { list-style: none; counter-reset: step; }
     .steps li { counter-increment: step; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding-block: 22px; border-top: 1px solid var(--groove); }
     .steps li:first-child { border-top: 0; padding-top: 0; }
@@ -135,13 +146,13 @@
     }
     @media (max-width: 480px) {
       .button { width: 100%; justify-content: center; }
-      .side dl > div { grid-template-columns: minmax(0, 1fr); }
       .pair { gap: 14px; }
       .pair .phone + .phone { margin-top: 40px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .spin { animation: none; }
+      .label { display: none; }
       .button { transition: none; }
     }
   </style>
@@ -163,8 +174,8 @@
         <p class="facts">Versão 1.2.0, arquivo APK de 3 MB. Android 8.0 ou superior.</p>
       </div>
       <div class="stage">
-        <div class="record" aria-hidden="true">
-          <svg viewBox="-29 -29 58 58">
+        <div class="record">
+          <svg viewBox="-29 -29 58 58" aria-hidden="true">
             <circle r="29" fill="#0F1E1D"/>
             <g fill="none" stroke="#2B3F3D"><circle r="24.5"/><circle r="20.5"/><circle r="16.5"/></g>
             <path fill="#fff" fill-opacity=".14" d="M0,0 L-20.5,-20.5 A29,29 0 0,1 -12.3,-26.3 Z M0,0 L20.5,20.5 A29,29 0 0,1 12.3,26.3 Z"/>
@@ -175,6 +186,7 @@
             </g>
             <circle r="2" fill="#006A67"/>
           </svg>
+          <button class="label" type="button" aria-label="Girar o disco"></button>
         </div>
         <img class="phone" src="assets/player.webp" width="640" height="1422" alt="Tela de reprodução do app, com capa do álbum, barra de progresso e controles">
       </div>
@@ -186,23 +198,15 @@
       <div>
         <h2>O básico bem feito</h2>
         <p>Muitos celulares deixaram de vir com um player de MP3. Este app ocupa esse espaço sem complicação: abriu, suas músicas já estão lá.</p>
-        <div class="side">
-          <h3>Lado A: ouvir</h3>
-          <dl>
-            <div><dt>Biblioteca</dt><dd>Encontra sozinha os arquivos MP3, M4A, FLAC, OGG e WAV, com busca e navegação por pastas, álbuns e artistas.</dd></div>
-            <div><dt>Tela desligada</dt><dd>Continua tocando, com controles na notificação, na tela de bloqueio, no fone e no Bluetooth.</dd></div>
-            <div><dt>Fila</dt><dd>Toque a seguir, reordene, remova. Ao voltar, a música retoma de onde parou.</dd></div>
-          </dl>
-        </div>
-        <div class="side">
-          <h3>Lado B: organizar</h3>
-          <dl>
-            <div><dt>Playlists</dt><dd>Arraste para reordenar ou ordene por título, artista, álbum ou duração.</dd></div>
-            <div><dt>Trocar de celular</dt><dd>Exporte suas playlists para um arquivo e importe no outro aparelho, na mesma ordem.</dd></div>
-            <div><dt>Do seu jeito</dt><dd>Tema claro ou escuro, cores à escolha, em português, inglês e espanhol.</dd></div>
-            <div><dt>Privacidade</dt><dd>Não acessa a internet, não coleta dados e não pede cadastro.</dd></div>
-          </dl>
-        </div>
+        <ul class="features">
+          <li><strong>Biblioteca</strong>Encontra sozinha os arquivos MP3, M4A, FLAC, OGG e WAV, com busca e navegação por pastas, álbuns e artistas.</li>
+          <li><strong>Tela desligada</strong>Continua tocando, com controles na notificação, na tela de bloqueio, no fone e no Bluetooth.</li>
+          <li><strong>Fila</strong>Toque a seguir, reordene, remova. Ao voltar, a música retoma de onde parou.</li>
+          <li><strong>Playlists</strong>Arraste para reordenar ou ordene por título, artista, álbum ou duração.</li>
+          <li><strong>Trocar de celular</strong>Exporte suas playlists para um arquivo e importe no outro aparelho, na mesma ordem.</li>
+          <li><strong>Do seu jeito</strong>Tema claro ou escuro, cores à escolha, em português, inglês e espanhol.</li>
+          <li><strong>Privacidade</strong>Não acessa a internet, não coleta dados e não pede cadastro.</li>
+        </ul>
       </div>
       <div class="pair">
         <img class="phone" src="assets/playlist.webp" width="640" height="1422" loading="lazy" alt="Playlist aberta no app, com cinco músicas e alças para reordenar">
@@ -215,7 +219,6 @@
     <div class="wrap">
       <div>
         <h2>Como instalar</h2>
-        <p>O app ainda não está na Play Store, então a instalação é feita pelo arquivo APK.</p>
         <a class="button plain" href="https://github.com/BrunoXNR/simple-music-player/releases/download/v1.2.0/SimpleMusicPlayer-1.2.0.apk">Baixar a versão 1.2.0</a>
       </div>
       <ol class="steps">
@@ -241,5 +244,20 @@
     <a href="https://synnode.com.br/"><img src="assets/synnode-assinatura.svg" width="767" height="855" alt="Desenvolvido por Synnode"></a>
   </div>
 </footer>
+<script>
+  // Clicking the record's label spins it again, from whatever angle it is at
+  const disc = document.querySelector(".spin");
+  let spinning;
+  document.querySelector(".label").addEventListener("click", () => {
+    const now = new DOMMatrix(getComputedStyle(disc).transform);
+    const angle = Math.atan2(now.b, now.a) * 180 / Math.PI;
+    const next = disc.animate(
+      [{ transform: `rotate(${angle - 1080}deg)` }, { transform: "rotate(0deg)" }],
+      { duration: 5000, easing: "cubic-bezier(0.12, 0.75, 0.2, 1)" }
+    );
+    spinning?.cancel();
+    spinning = next;
+  });
+</script>
 </body>
 </html>
